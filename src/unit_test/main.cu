@@ -14,6 +14,7 @@
 
 #include<testing/state_vector_test.h>
 #include<testing/complex_traits_test.h>
+#include<testing/quantum_gate_operator_test.h>
 
 int32_t main( int32_t argc, char** argv ) {
 
