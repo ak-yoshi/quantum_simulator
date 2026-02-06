@@ -13,6 +13,7 @@
 #include<gtest/gtest.h>
 
 #include<testing/state_vector_test.h>
+#include<testing/complex_traits_test.h>
 
 int32_t main( int32_t argc, char** argv ) {
 
