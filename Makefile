@@ -14,7 +14,7 @@ ARCH := sm_86
 CFLAGS  := -std=c++20
 CUFLAGS := -arch=$(ARCH) --expt-relaxed-constexpr --relocatable-device-code=true -Xcompiler -fPIC
 LNFLAGS := -dlink -arch=$(ARCH) -lcudart -lcudadevrt
-LDFLAGS := -L$(subst :, -L, $(LD_LIBRARY_PATH)) -lcudart -lcudadevrt -lcustatevec -lcurand -lgtest
+LDFLAGS := -L$(subst :, -L, $(LD_LIBRARY_PATH)) -lcudart -lcudadevrt -lcustatevec -lcurand -lgtest -lcuda
 
 # define source, object and dependency directory path
 SRC_PATH := $(shell find ./src -type d)

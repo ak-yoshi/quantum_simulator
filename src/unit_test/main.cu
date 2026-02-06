@@ -12,6 +12,8 @@
 #include<stdint.h>
 #include<gtest/gtest.h>
 
+#include<testing/state_vector_test.h>
+
 int32_t main( int32_t argc, char** argv ) {
 
   testing::InitGoogleTest( &argc, argv );
