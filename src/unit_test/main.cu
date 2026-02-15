@@ -17,6 +17,7 @@
 #include<testing/quantum_gate_operator_test.h>
 #include<testing/single_gate_test.h>
 #include<testing/multi_gate_test.h>
+#include<testing/sampling_test.h>
 
 int32_t main( int32_t argc, char** argv ) {
 

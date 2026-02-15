@@ -49,6 +49,10 @@ public:
 
   void run( std::vector<T>& h_state_vector );
 
+  void sampling(
+      std::vector<custatevecIndex_t>& bit_strings,
+      const std::vector<int32_t>& bit_ordering );
+
   ~QuantumSimulator();
 
 }; // QuantumSimulator
@@ -165,6 +169,67 @@ void QuantumSimulator<T>::run( std::vector<T>& h_state_vector ) {
 
   // copy
   std::copy( state_vector_.getHostPtr(), state_vector_.getHostPtr() + ( 1 << state_vector_.getNumQbits() ), h_state_vector.begin() );
+
+}
+
+/**
+ * @brief sample bit strings from state vector
+ * 
+ * @tparam T type of qbits
+ * @param bit_strings bit strings to be sampled
+ * @param bit_ordering bit ordering of bit strings
+ */
+template<typename T> requires is_any<T, cuFloatComplex, cuDoubleComplex>
+void QuantumSimulator<T>::sampling(
+    std::vector<custatevecIndex_t>& bit_strings,
+    const std::vector<int32_t>& bit_ordering ) {
+
+  // get ptr & number of qbit
+  T *d_sv = state_vector_.getDevicePtr();
+  const uint32_t num_qbits = state_vector_.getNumQbits();
+
+  // define random creator
+  const int32_t num_shots = bit_strings.size();
+  std::unique_ptr<double[]> rand_nums = std::make_unique<double[]>( num_shots );
+
+  // create sampler check the size of external workspace
+  size_t extra_workspace_size;
+  custatevecSamplerDescriptor_t sampler;
+  CUSTATEVEC_SAFE_CALL( custatevecSamplerCreate(
+                          handle_,
+                          d_sv,
+                          CUDA_C_64F,
+                          num_qbits,
+                          &sampler,
+                          num_shots,
+                          &extra_workspace_size ) );
+    
+  // allocate external workspace if necessary
+  extendExtraWorkspace( extra_workspace_size );
+    
+  // sample preprocess
+  CUSTATEVEC_SAFE_CALL( custatevecSamplerPreprocess(
+                          handle_,
+                          sampler,
+                          extra_workspace_ptr_,
+                          extra_workspace_size ) );
+    
+  // // create rand nums
+  curandGenerator_t gen;
+  CURAND_SAFE_CALL( curandCreateGeneratorHost( &gen, CURAND_RNG_PSEUDO_DEFAULT ) );
+  CURAND_SAFE_CALL( curandGenerateUniformDouble( gen, rand_nums.get(), num_shots ) );
+  CURAND_SAFE_CALL( curandDestroyGenerator( gen ) );
+
+  // sample bit strings
+  CUSTATEVEC_SAFE_CALL( custatevecSamplerSample(
+                          handle_,
+                          sampler,
+                          bit_strings.data(),
+                          bit_ordering.data(),
+                          num_qbits,
+                          rand_nums.get(),
+                          num_shots, 
+                          CUSTATEVEC_SAMPLER_OUTPUT_ASCENDING_ORDER ) );
 
 }
 

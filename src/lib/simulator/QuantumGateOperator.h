@@ -63,6 +63,27 @@ public:
    * @param gate_matrix gate matrix
    * @param adjoint adjoint flag
    * @param targets target qbits
+   */
+  QuantumGateOperator(
+    GateMatrix<T>&& gate_matrix,
+    const bool adjoint,
+    const std::vector<int32_t>& targets ) :
+    gate_matrix( std::move( gate_matrix ) ),
+    adjoint( adjoint ),
+    targets( targets ),
+    controls( {} ),
+    control_bit_values( {} ),
+    compute_type( ComplexTraits<T>::compute_type ) {
+
+  }
+  
+
+  /**
+   * @brief constructor
+   * 
+   * @param gate_matrix gate matrix
+   * @param adjoint adjoint flag
+   * @param targets target qbits
    * @param controls control qbits
    * @param control_bit_values control bit-values
    */
@@ -72,6 +93,30 @@ public:
     const std::initializer_list<int32_t>& targets,
     const std::initializer_list<int32_t>& controls,
     const std::initializer_list<int32_t>& control_bit_values ) :
+    gate_matrix( std::move( gate_matrix ) ),
+    adjoint( adjoint ),
+    targets( targets ),
+    controls( controls ),
+    control_bit_values( control_bit_values ),
+    compute_type( ComplexTraits<T>::compute_type ) {
+
+  }
+
+  /**
+   * @brief constructor
+   * 
+   * @param gate_matrix gate matrix
+   * @param adjoint adjoint flag
+   * @param targets target qbits
+   * @param controls control qbits
+   * @param control_bit_values control bit-values
+   */
+  QuantumGateOperator(
+    GateMatrix<T>&& gate_matrix,
+    const bool adjoint,
+    const std::vector<int32_t>& targets,
+    const std::vector<int32_t>& controls,
+    const std::vector<int32_t>& control_bit_values ) :
     gate_matrix( std::move( gate_matrix ) ),
     adjoint( adjoint ),
     targets( targets ),
